@@ -1,5 +1,9 @@
 # saas-workbuddy-rsi
 
+[![CI](https://github.com/johnson7788/saas-workbuddy-rsi/actions/workflows/ci.yml/badge.svg)](https://github.com/johnson7788/saas-workbuddy-rsi/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/)
+
 > 用 [FlashRSI](https://github.com/RUC-NLPIR/FlashRSI) 的 **Meta-Harness** 对
 > [saas-workbuddy](https://github.com/johnson7788/saas-workbuddy) 的循证智能体做
 > **递归自我改进（RSI）**：不改模型权重，只演化它的提示词与技能，用证据问答基准
@@ -70,6 +74,12 @@ python /path/to/saas-workbuddy-rsi/scripts/install_saas_app.py /path/to/saas-wor
 #    providers.deepseek.baseUrl = https://your-endpoint/v1
 ```
 
+运行测试（不需要 FlashRSI / saas-workbuddy，几秒完成）：
+
+```bash
+python -m pytest -q tests/
+```
+
 跑一次演化（路径按你的机器修改 `configs/med_ebm_workbuddy.yaml` 里的
 `agent.workbuddy.python` 与 `models_json`）：
 
@@ -86,9 +96,9 @@ cd /path/to/FlashRSI
   --set algorithm.worker.llm.base_url="$ENDPOINT"
 ```
 
-## 结果（参考）
+## 结果
 
-小规模机制验证（dev 3 / test 3）：
+### 小规模机制验证（WorkBuddy 目标，dev 3 / test 3）
 
 | 阶段 | 结果 |
 | --- | --- |
@@ -97,8 +107,25 @@ cd /path/to/FlashRSI
 | test | ebm_score 0.8（答案 0.667 / 引用 1.0） |
 | Worker 改动 | 改写 `prompts/system.md`（五步协议）与 `skills/evidence-qa/SKILL.md`（句子角色/范围/强度） |
 
-同一基准在 FlashRSI 内跑 200/200 的参考结果：答案正确率 0.690 → 0.750（+12 题），
-McNemar p=0.036。**小样本只证明机制跑通，不构成统计结论**；要做强结论请用 200/200。
+说明：3 题只证明适配链路与「Worker 能产出被采纳的改进」，**不构成统计结论**。
+
+### 正式对比（FlashRSI med_ebm，200/200）
+
+同一基准与算法在 FlashRSI 内的正式实验（目标 harness 为 MiniAgent，非 WorkBuddy）：
+
+| 指标 | Seed | Best（演化后） | Δ |
+| --- | ---: | ---: | ---: |
+| test ebm_score | 0.814 | **0.850** | +0.036 |
+| 答案正确率 | 0.690（138/200） | **0.750（150/200）** | **+12 题** |
+| 引用有效性 | 1.000 | 1.000 | 0 |
+| dev（搜索用） | 0.796 | 0.841 | +9 题 |
+
+- 配对 2×2：同对 130 ｜ seed 独对 8 ｜ best 独对 20 ｜ 同错 42
+- **McNemar 精确检验 p = 0.036（双侧，显著）**；ebm 配对符号检验 p = 0.036
+- 结论：`med_ebm + Meta-Harness` 在 200 题规模下能产生统计显著的改进
+
+> 该正式对比验证的是**基准与算法**；WorkBuddy 目标在 200/200 上的等价实验尚未运行
+> （当前只有 3 题机制验证），是下一步工作。两个数字不可混用。
 
 ## 目录结构
 
