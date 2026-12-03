@@ -1,0 +1,40 @@
+# med_ebm evidence QA executed through the saas-workbuddy evidence app.
+# Target: WorkBuddy adapter (headless pi session, host-side; no container).
+# Worker: MiniAgent (edits this Snapshot's prompts/skills during evolution).
+run:
+  output_dir: "../../runs"
+
+benchmark:
+  name: med_ebm
+  data_path:
+    dev: ./examples/data/med_ebm/dev.jsonl
+    test: ./examples/data/med_ebm/test.jsonl
+  split: auto
+  limit: 6
+  seed: 42
+
+agent:
+  name: workbuddy
+  llm:
+    model_name: deepseek/deepseek-v4-flash
+    api_key: null
+  workbuddy:
+    python: /path/to/saas-workbuddy/.venv/bin/python   # 改成你的 saas-workbuddy venv
+    models_json: ~/.pi/agent/models.json
+    app_id: evidence
+    mode_id: evidence
+    skill_name: evidence-qa
+    timeout: 900
+
+algorithm:
+  name: meta_harness
+  max_steps: 1
+  worker:
+    type: agent
+    name: miniagent
+    llm:
+      model_name: deepseek-v4-flash
+      api_key: null
+      base_url: null
+      max_tokens: 32768
+    max_turns: 30
