@@ -2,15 +2,16 @@
 # Target: WorkBuddy adapter (headless pi session, host-side; no container).
 # Worker: MiniAgent (edits this Snapshot's prompts/skills during evolution).
 run:
-  output_dir: "../../runs"
+  # Run from this repository root so the bundled data paths resolve.
+  output_dir: "runs"
 
 benchmark:
   name: med_ebm
   data_path:
-    dev: ./examples/data/med_ebm/dev.jsonl
-    test: ./examples/data/med_ebm/test.jsonl
+    dev: data/med_ebm/dev.jsonl
+    test: data/med_ebm/test.jsonl
   split: auto
-  limit: 6
+  limit: 6          # 冒烟用 6；正式对比改 400（dev 200 / test 200）
   seed: 42
 
 agent:

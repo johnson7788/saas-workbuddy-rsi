@@ -46,14 +46,21 @@ python "$RSI/scripts/install_flashrsi.py" "$FLASHSI"
 脚本会复制适配器、benchmark，并对 4 个文件做最小注册（幂等）。
 重复执行不会产生额外改动；锚点不匹配时会明确报错（说明 FlashRSI 版本不同）。
 
-## 4. 安装证据数据
+## 4. 数据
+
+数据已随本仓库内置在 `data/med_ebm/`（dev 500 / test 500，互斥），**无需下载**。
+
+如需重新生成（可选）：
 
 ```bash
-cd "$FLASHSI"
-.venv/bin/python "$RSI/scripts/fetch_med_ebm_data.py"
+# 走 HF 镜像
+HF_ENDPOINT=https://hf-mirror.com python "$RSI/scripts/fetch_med_ebm_data.py"
+# 或已有 parquet 时离线转换
+python "$RSI/scripts/fetch_med_ebm_data.py" --parquet /path/to/pqa_labeled.parquet
 ```
 
-生成 `examples/data/med_ebm/{dev,test}.jsonl`（各 500 条，互斥）。
+注意：脚本默认写到当前目录的 `examples/data/med_ebm/`，可用 `--out-dir` 指定；
+重新生成后请确认与 `data/README.md` 里的 sha256 一致。
 
 ## 5. 可选：把应用装进 saas-workbuddy 的 UI
 

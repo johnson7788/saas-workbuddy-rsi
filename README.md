@@ -74,6 +74,9 @@ python /path/to/saas-workbuddy-rsi/scripts/install_saas_app.py /path/to/saas-wor
 #    providers.deepseek.baseUrl = https://your-endpoint/v1
 ```
 
+数据已随仓库内置（`data/med_ebm/`，dev 500 / test 500，互斥），无需下载；
+如需重新生成见 [`data/README.md`](data/README.md)。
+
 运行测试（不需要 FlashRSI / saas-workbuddy，几秒完成）：
 
 ```bash
@@ -81,12 +84,12 @@ python -m pytest -q tests/
 ```
 
 跑一次演化（路径按你的机器修改 `configs/med_ebm_workbuddy.yaml` 里的
-`agent.workbuddy.python` 与 `models_json`）：
+`agent.workbuddy.python` 与 `models_json`；**在本仓库根目录运行**，让内置数据相对路径生效）：
 
 ```bash
-cd /path/to/FlashRSI
-.venv/bin/flashrsi run \
-  --config /path/to/saas-workbuddy-rsi/configs/med_ebm_workbuddy.yaml \
+cd /path/to/saas-workbuddy-rsi
+/path/to/FlashRSI/.venv/bin/flashrsi run \
+  --config configs/med_ebm_workbuddy.yaml \
   --algorithm meta_harness \
   --algorithm.worker.type agent --algorithm.worker.name miniagent \
   --algorithm.worker.max_turns 30 --algorithm.worker.timeout 900 \
@@ -136,7 +139,8 @@ benchmark/med_ebm/             PubMedQA 证据问答基准（评分器）
 saas_workbuddy/                evidence App 定义 + 技能
 scripts/install_flashrsi.py    把适配器/基准注册进 FlashRSI（幂等）
 scripts/install_saas_app.py    把 evidence App 装进 saas-workbuddy（幂等）
-configs/                       可直接运行的实验配置
+configs/                       可直接运行的实验配置（默认 limit=6 冒烟；正式用 limit=400）
+data/                          内置 med_ebm 数据（dev 500 / test 500，互斥）
 docs/                          架构与复现说明
 tests/                         安装脚本的离线测试
 ```
@@ -154,7 +158,7 @@ tests/                         安装脚本的离线测试
 
 - 目标运行在宿主侧（依赖 saas-workbuddy 的 venv），不经过 FlashRSI 的容器隔离；
 - 引用有效性只校验「编号存在于本题材料」，不校验「引文是否真的支持结论」；
-- 小样本结果不具统计效力，正式结论请用 200+ 题配对检验。
+- 小样本结果不具统计效力，正式结论请用 200+ 题配对检验（`--set benchmark.limit=400` 即 dev 200 / test 200）。
 
 ## License
 
